@@ -86,6 +86,8 @@ public class pairMatchingController {
                     .toList();
             PairMatching pairMatching = PairMatching.of(crews, new MissionUtilsRandoms());
             pairMatching.start(level);
+            outputView.print(OutputMessage.RESULT_PAIR_MATCHING_NOTICE.prependNewLineToMessage());
+            outputView.print(pairMatching.getResultPairMatching());
             return 0;
         });
     }
