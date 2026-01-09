@@ -5,13 +5,16 @@ import pairmatching.message.user.DomainErrorMessage;
 
 public class PairMatching {
 
-    public static final int PAIR_COUNT = 2;
-    public static final int MAX_TRY_COUNT = 3;
-    public static final int REST_ZERO = 0;
-    public static final int ODD_LAST_THREE = 3;
+    private static final int PAIR_COUNT = 2;
+    private static final int MAX_TRY_COUNT = 3;
+    private static final int REST_ZERO = 0;
+    private static final int ODD_LAST_THREE = 3;
+    private static final String DELIMITER = " : ";
+
 
     private List<Crew> crews;
     private final GeneratorShuffle generatorShuffle;
+    private StringBuilder sb;
 
     private PairMatching(List<Crew> crews, GeneratorShuffle generatorShuffle) {
         this.crews = List.copyOf(crews);
@@ -34,6 +37,8 @@ public class PairMatching {
     private void startOddPairMatching(String level) {
         int tryCount = 0;
         while (true) {
+            sb  = new StringBuilder();
+
             if (tryCount > MAX_TRY_COUNT) {
                 throw new RuntimeException(DomainErrorMessage.FAILED_PAIR_MATCHING.getMessage());
             }
@@ -51,14 +56,23 @@ public class PairMatching {
 
     private boolean isFailedOddPairMatching(String level, int size) {
         for (int i = size; i < crews.size(); i++) {
-            int endIndex = i + 1;
-            if (endIndex == crews.size()) endIndex = size;
+            String crewFirstName = crews.get(i).getName();
 
-            if (crews.get(i).isMatchingCrew(level, crews.get(endIndex).getName())) {
-                return true;
+            int endIndex = i + 1;
+            if (endIndex == crews.size()) {
+                endIndex = size;
             }
-            if (crews.get(endIndex).isMatchingCrew(level, crews.get(i).getName()))
-                return true;
+
+            String crewSecondName = crews.get(endIndex).getName();
+
+            if (crews.get(i).isMatchingCrew(level, crewSecondName)) return true;
+            if (crews.get(endIndex).isMatchingCrew(level, crewFirstName)) return true;
+
+            if (size + 1 == crews.size()) {
+                sb.append(crewFirstName).append(System.lineSeparator());
+                continue;
+            }
+            sb.append(crewFirstName).append(DELIMITER);
         }
         return false;
     }
@@ -66,6 +80,8 @@ public class PairMatching {
     private void startEvenPairMatching(String level) {
         int tryCount = 0;
         while (true) {
+            sb  = new StringBuilder();
+
             if (tryCount > MAX_TRY_COUNT) {
                 throw new RuntimeException(DomainErrorMessage.FAILED_PAIR_MATCHING.getMessage());
             }
@@ -87,9 +103,16 @@ public class PairMatching {
         for (int i = 0; i < size; i += PAIR_COUNT) {
             int endIndex = Math.min(i + PAIR_COUNT - 1, size);
 
-            if (crews.get(i).isMatchingCrew(level, crews.get(endIndex).getName())) return true;
-            if (crews.get(endIndex).isMatchingCrew(level, crews.get(i).getName())) return true;
+            String crewFirstName = crews.get(i).getName();
+            String crewSecondName = crews.get(endIndex).getName();
+            sb.append(String.join(DELIMITER, crewFirstName, crewSecondName)).append(System.lineSeparator());
+            if (crews.get(i).isMatchingCrew(level, crewSecondName)) return true;
+            if (crews.get(endIndex).isMatchingCrew(level, crewFirstName)) return true;
         }
         return false;
+    }
+
+    public String getResultPairMatching() {
+        return sb.toString();
     }
 }
