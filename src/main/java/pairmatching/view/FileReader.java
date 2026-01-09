@@ -16,7 +16,6 @@ public class FileReader {
             throw new RuntimeException(e);
         }
 
-        lines.remove(0);
         return lines;
     }
 }

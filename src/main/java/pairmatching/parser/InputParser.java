@@ -2,11 +2,12 @@ package pairmatching.parser;
 
 import java.util.List;
 import pairmatching.message.developer.DeveloperErrorMessage;
+import pairmatching.message.user.DomainErrorMessage;
 import pairmatching.message.user.ParserErrorMessage;
 
 public final class InputParser {
 
-    private static final String DELIMITER_COMMA = ",";
+    private static final String DELIMITER_COMMA = ", ";
     private static final String DELIMITER_HYPHEN = "-";
     private static final String STRICT_NUMERIC_PATTERN = "[1-9]\\d*";
 
@@ -22,7 +23,7 @@ public final class InputParser {
 
     public static List<String> splitByDelimiterStrict(String input) {
         validateBlank(input);
-        return List.of(input.split(DELIMITER_COMMA));
+        return List.of(input.trim().split(DELIMITER_COMMA));
     }
 
     public static int parseIntStrict(String input) {
@@ -35,13 +36,13 @@ public final class InputParser {
 
     private static void validateBlank(String input) {
         if (input == null || input.isBlank()) {
-            throw new IllegalArgumentException(ParserErrorMessage.INPUT_EMPTY.getMessage());
+            throw new IllegalArgumentException(DomainErrorMessage.NOT_INVALID_INPUT.getMessage());
         }
     }
 
     private static void validateNumericStrict(String input) {
         if (!input.matches(STRICT_NUMERIC_PATTERN)) {
-            throw new IllegalArgumentException(ParserErrorMessage.NOT_STRICT_NUMERIC.getMessage());
+            throw new IllegalArgumentException(DomainErrorMessage.NOT_INVALID_INPUT.getMessage());
         }
     }
 
@@ -49,7 +50,7 @@ public final class InputParser {
         try {
             Integer.parseInt(input);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(ParserErrorMessage.INTEGER_OVERFLOW.getMessage());
+            throw new IllegalArgumentException(DomainErrorMessage.NOT_INVALID_INPUT.getMessage());
         }
     }
 }
