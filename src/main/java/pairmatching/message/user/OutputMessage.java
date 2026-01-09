@@ -15,7 +15,9 @@ public enum OutputMessage implements Message {
             "  - 레벨2: 장바구니 | 결제 | 지하철노선도",
             "  - 레벨3: ",
             "  - 레벨4: 성능개선 | 배포", "  - 레벨5: ",
-            DIVIDING_LINE.getMessage()));
+            DIVIDING_LINE.getMessage())),
+    REMATCHING_NOTICE("페어 재매칭을 시도하겠습니까?"),
+    RESULT_PAIR_MATCHING_NOTICE("페어 매칭 결과입니다.");
 
     private final String message;
 
